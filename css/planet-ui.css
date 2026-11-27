@@ -1,0 +1,1153 @@
+/* 《正義：一場思辨之旅》3D知識星球 — 天文觀星儀美學系統與全斷點 RWD 樣式 */
+:root {
+  --bg-obsidian: #080b12;
+  --surface-panel: rgba(13, 17, 27, 0.86);
+  --surface-elevated: rgba(21, 27, 41, 0.94);
+  --surface-subtle: rgba(242, 236, 225, 0.045);
+  --border-brass: rgba(230, 194, 122, 0.24);
+  --border-faint: rgba(242, 236, 225, 0.11);
+
+  --ink-primary: #f2ece1;
+  --ink-secondary: #b3ada1;
+  --ink-muted: #7f7a70;
+
+  --brass-core: #e6c27a;
+  --axis-welfare: #e09f3e;
+  --axis-freedom: #4ea8b8;
+  --axis-virtue: #d46a5a;
+
+  --font-serif: 'Noto Serif TC', 'Songti TC', 'PMingLiU', serif;
+  --font-sans: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+  --font-mono: 'JetBrains Mono', Consolas, monospace;
+
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --shadow-panel: 0 24px 60px rgba(0, 0, 0, 0.62);
+  --ease-out-expo: cubic-bezier(0.19, 1, 0.22, 1);
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background-color: var(--bg-obsidian);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+button,
+input,
+select {
+  font-family: inherit;
+  color: inherit;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--brass-core);
+  outline-offset: 2px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* 3D 畫布與浮動投影標籤層 */
+#canvas-stage {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  touch-action: none;
+}
+
+#labels-layer {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.planet-tag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  min-height: 30px;
+  border-radius: 999px;
+  background: rgba(10, 14, 23, 0.78);
+  border: 1px solid var(--border-faint);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: var(--ink-primary);
+  font-size: 12.5px;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+  will-change: transform;
+}
+
+.planet-tag:hover {
+  background: rgba(22, 29, 46, 0.95);
+  border-color: var(--brass-core);
+}
+
+.planet-tag__code {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 5px;
+  border-radius: 999px;
+  background: rgba(242, 236, 225, 0.1);
+}
+
+.planet-tag--welfare .planet-tag__code {
+  color: var(--axis-welfare);
+}
+.planet-tag--freedom .planet-tag__code {
+  color: var(--axis-freedom);
+}
+.planet-tag--virtue .planet-tag__code {
+  color: var(--axis-virtue);
+}
+.planet-tag--core {
+  border-color: rgba(230, 194, 122, 0.42);
+  background: rgba(24, 19, 12, 0.84);
+}
+.planet-tag--core .planet-tag__code {
+  color: var(--brass-core);
+}
+
+.planet-tag.is-visited .planet-tag__title::after {
+  content: '';
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-left: 6px;
+  vertical-align: middle;
+  border-radius: 50%;
+  background: var(--brass-core);
+}
+
+.planet-tag.is-active {
+  background: rgba(32, 38, 56, 0.96);
+  border-color: var(--brass-core);
+  box-shadow: 0 0 18px rgba(230, 194, 122, 0.32);
+}
+
+/* 頂部觀星儀標題與全景／音訊／安裝控制列 */
+.hud-topbar {
+  position: fixed;
+  top: max(14px, calc(var(--safe-top) + 8px));
+  left: max(18px, calc(var(--safe-left) + 12px));
+  right: max(18px, calc(var(--safe-right) + 12px));
+  z-index: 10;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  pointer-events: none;
+}
+
+.brand-plaque {
+  pointer-events: auto;
+  max-width: 450px;
+  padding: 12px 18px;
+  background: var(--surface-panel);
+  border: 1px solid var(--border-brass);
+  border-radius: var(--radius-md);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--shadow-panel);
+}
+
+.brand-plaque__title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(1.05rem, 1.7vw, 1.42rem);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--ink-primary);
+  text-wrap: pretty;
+}
+
+.brand-plaque__meta {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--ink-secondary);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.progress-highlight {
+  color: var(--brass-core);
+}
+
+.axis-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.axis-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--ink-secondary);
+}
+
+.axis-dot::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.axis-dot--welfare::before {
+  background: var(--axis-welfare);
+}
+.axis-dot--freedom::before {
+  background: var(--axis-freedom);
+}
+.axis-dot--virtue::before {
+  background: var(--axis-virtue);
+}
+
+.hud-actions {
+  pointer-events: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.hud-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 15px;
+  border-radius: 999px;
+  background: var(--surface-panel);
+  border: 1px solid var(--border-brass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--ink-primary);
+  font-size: 13.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.16s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.hud-btn:hover {
+  background: var(--surface-elevated);
+  border-color: var(--brass-core);
+}
+
+.hud-btn:active {
+  transform: scale(0.97);
+}
+
+.hud-btn--primary {
+  background: rgba(230, 194, 122, 0.17);
+  border-color: var(--brass-core);
+  color: #fff6e3;
+}
+
+.hud-btn--primary:hover {
+  background: rgba(230, 194, 122, 0.29);
+}
+
+.hud-btn--install {
+  border-color: rgba(78, 168, 184, 0.55);
+  background: rgba(78, 168, 184, 0.15);
+}
+
+.hud-btn svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+
+/* 左下角操控指引膠囊 */
+.gesture-hint {
+  position: fixed;
+  left: max(18px, calc(var(--safe-left) + 12px));
+  bottom: calc(74px + var(--safe-bottom));
+  z-index: 8;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  background: rgba(12, 16, 25, 0.72);
+  border: 1px solid var(--border-faint);
+  backdrop-filter: blur(8px);
+  color: var(--ink-secondary);
+  font-size: 12.5px;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+/* 底部 10 單元星軌快速導航列 */
+.orbit-dock {
+  position: fixed;
+  left: 50%;
+  bottom: max(14px, calc(var(--safe-bottom) + 8px));
+  transform: translateX(-50%);
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100vw - 140px);
+  padding: 6px 10px;
+  background: var(--surface-panel);
+  border: 1px solid var(--border-brass);
+  border-radius: 999px;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--shadow-panel);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.orbit-dock::-webkit-scrollbar {
+  display: none;
+}
+
+.dock-item {
+  flex-shrink: 0;
+  min-width: 42px;
+  height: 40px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.dock-item:hover {
+  background: rgba(242, 236, 225, 0.08);
+  color: var(--ink-primary);
+}
+
+.dock-item.is-active {
+  background: rgba(230, 194, 122, 0.2);
+  border-color: var(--brass-core);
+  color: #fff7e6;
+}
+
+.dock-item.is-visited {
+  color: var(--ink-primary);
+}
+
+.dock-item__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+/* 教學與互動思辨抽屜面板 */
+.study-drawer {
+  position: fixed;
+  top: calc(82px + var(--safe-top));
+  right: max(18px, calc(var(--safe-right) + 12px));
+  bottom: calc(74px + var(--safe-bottom));
+  width: min(465px, 42vw);
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-panel);
+  border: 1px solid var(--border-brass);
+  border-radius: var(--radius-lg);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: var(--shadow-panel);
+  transform: translateX(calc(100% + 40px));
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.42s var(--ease-out-expo), opacity 0.28s ease, height 0.32s var(--ease-out-expo);
+  user-select: text;
+}
+
+.study-drawer.is-open {
+  transform: translateX(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.drawer-sheet-handle {
+  display: none;
+  width: 100%;
+  padding: 10px 0 4px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.drawer-sheet-handle__bar {
+  width: 42px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(242, 236, 225, 0.28);
+}
+
+.drawer-header {
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid var(--border-faint);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.drawer-header__info {
+  min-width: 0;
+}
+
+.drawer-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.unit-pill {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(230, 194, 122, 0.14);
+  color: var(--brass-core);
+}
+
+.axis-pill {
+  font-size: 12px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-weight: 500;
+}
+
+.axis-pill--welfare {
+  background: rgba(224, 159, 62, 0.18);
+  color: #f6bf68;
+}
+.axis-pill--freedom {
+  background: rgba(78, 168, 184, 0.2);
+  color: #82d8e8;
+}
+.axis-pill--virtue {
+  background: rgba(212, 106, 90, 0.2);
+  color: #f29b8e;
+}
+
+.drawer-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(1.2rem, 1.9vw, 1.52rem);
+  font-weight: 700;
+  line-height: 1.32;
+  text-wrap: pretty;
+}
+
+.drawer-subtitle {
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  color: var(--ink-secondary);
+}
+
+.icon-close-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--border-faint);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--ink-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.icon-close-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--ink-primary);
+}
+
+/* 抽屜分頁籤 */
+.drawer-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 6px 16px 0;
+  gap: 6px;
+  border-bottom: 1px solid var(--border-faint);
+  flex-shrink: 0;
+}
+
+.drawer-tab {
+  min-height: 42px;
+  padding: 8px 6px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.drawer-tab:hover {
+  color: var(--ink-primary);
+}
+
+.drawer-tab.is-active {
+  color: var(--brass-core);
+  border-bottom-color: var(--brass-core);
+}
+
+.drawer-body {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 18px 20px 22px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(230, 194, 122, 0.3) transparent;
+}
+
+.drawer-lead {
+  margin: 0 0 16px;
+  font-size: 15px;
+  color: var(--ink-primary);
+  text-wrap: pretty;
+}
+
+.concept-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.concept-card {
+  padding: 13px 15px;
+  border-radius: var(--radius-md);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-faint);
+}
+
+.concept-card__term {
+  margin: 0 0 5px;
+  font-family: var(--font-serif);
+  font-size: 15.5px;
+  font-weight: 700;
+  color: #f7ebd2;
+}
+
+.concept-card__detail {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-secondary);
+  text-wrap: pretty;
+}
+
+.philosopher-quote {
+  margin: 16px 0 4px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: rgba(230, 194, 122, 0.07);
+  border: 1px solid rgba(230, 194, 122, 0.22);
+  font-family: var(--font-serif);
+  font-size: 14.5px;
+  color: #f4e6c8;
+  text-wrap: pretty;
+}
+
+/* 互動思辨困境卡片與選項 */
+.dilemma-box__title {
+  margin: 0 0 8px;
+  font-family: var(--font-serif);
+  font-size: 17px;
+  color: #f8ecd4;
+}
+
+.dilemma-box__scenario {
+  margin: 0 0 16px;
+  font-size: 14.5px;
+  color: var(--ink-primary);
+  text-wrap: pretty;
+}
+
+.choice-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.choice-btn {
+  width: 100%;
+  text-align: left;
+  padding: 13px 15px;
+  min-height: 48px;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--border-faint);
+  color: var(--ink-primary);
+  font-size: 14px;
+  line-height: 1.5;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.14s ease;
+  text-wrap: pretty;
+}
+
+.choice-btn:hover {
+  background: rgba(230, 194, 122, 0.1);
+  border-color: rgba(230, 194, 122, 0.45);
+}
+
+.choice-btn:active {
+  transform: scale(0.99);
+}
+
+.choice-btn.is-selected {
+  background: rgba(230, 194, 122, 0.16);
+  border-color: var(--brass-core);
+}
+
+.choice-btn.is-correct {
+  background: rgba(78, 184, 134, 0.18);
+  border-color: #5cd69d;
+}
+
+.choice-btn.is-wrong {
+  background: rgba(212, 106, 90, 0.18);
+  border-color: #d46a5a;
+}
+
+.sandel-reply {
+  margin-top: 16px;
+  padding: 15px 16px;
+  border-radius: var(--radius-md);
+  background: rgba(19, 27, 43, 0.92);
+  border: 1px solid var(--border-brass);
+  font-size: 14px;
+  color: var(--ink-primary);
+  text-wrap: pretty;
+  animation: fadeSlideIn 0.28s ease;
+}
+
+.sandel-reply__tag {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--brass-core);
+  margin-bottom: 6px;
+}
+
+@keyframes fadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 正義羅盤三軸光譜條 */
+.compass-meter {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 14px 0 18px;
+  padding: 15px;
+  border-radius: var(--radius-md);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-faint);
+}
+
+.meter-row {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.meter-row__head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+}
+
+.meter-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.meter-bar__fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.45s var(--ease-out-expo);
+}
+
+.drawer-footer {
+  padding: 12px 18px calc(12px + var(--safe-bottom));
+  border-top: 1px solid var(--border-faint);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.nav-step-btn {
+  min-height: 42px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--border-faint);
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.nav-step-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: var(--brass-core);
+}
+
+/* Tweaks 即時微調按鈕與面板 */
+.tweaks-toggle {
+  position: fixed;
+  right: max(18px, calc(var(--safe-right) + 12px));
+  bottom: max(16px, calc(var(--safe-bottom) + 10px));
+  z-index: 14;
+  min-height: 42px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--surface-panel);
+  border: 1px solid var(--border-faint);
+  color: var(--ink-secondary);
+  font-size: 12.5px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tweaks-toggle:hover {
+  color: var(--ink-primary);
+  border-color: var(--brass-core);
+}
+
+.tweaks-panel {
+  position: fixed;
+  right: max(18px, calc(var(--safe-right) + 12px));
+  bottom: calc(66px + var(--safe-bottom));
+  width: min(272px, calc(100vw - 32px));
+  z-index: 16;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-brass);
+  box-shadow: var(--shadow-panel);
+}
+
+.tweaks-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--brass-core);
+}
+
+.tweaks-close-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--ink-secondary);
+  padding: 4px 8px;
+  font-size: 14px;
+}
+
+.tweak-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+  font-size: 13px;
+  color: var(--ink-secondary);
+}
+
+.tweak-field input[type='range'] {
+  width: 110px;
+  accent-color: var(--brass-core);
+}
+
+.tweak-field input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--brass-core);
+}
+
+/* PWA 通知膠囊 */
+.pwa-toast {
+  position: fixed;
+  left: 50%;
+  top: calc(78px + var(--safe-top));
+  transform: translateX(-50%);
+  z-index: 25;
+  max-width: min(460px, calc(100vw - 28px));
+  padding: 10px 16px;
+  border-radius: var(--radius-md);
+  background: var(--surface-elevated);
+  border: 1px solid var(--brass-core);
+  box-shadow: var(--shadow-panel);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.pwa-toast__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.pwa-toast__btn {
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--brass-core);
+  background: rgba(230, 194, 122, 0.2);
+  color: #fff6e3;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.pwa-toast__close {
+  background: none;
+  border: none;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  padding: 4px;
+}
+
+/* 啟動載入遮罩 */
+.loading-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: var(--bg-obsidian);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  transition: opacity 0.45s ease;
+}
+
+.loading-veil__text {
+  font-family: var(--font-serif);
+  font-size: 15px;
+  color: var(--ink-secondary);
+  padding: 0 20px;
+  text-align: center;
+}
+
+.loading-veil.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.loading-ring {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 2px solid rgba(230, 194, 122, 0.2);
+  border-top-color: var(--brass-core);
+  animation: spinRing 1s linear infinite;
+}
+
+@keyframes spinRing {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ==========================================================================
+   RWD 斷點 1：超大寬螢幕桌面 (≥ 1440px)
+   ========================================================================== */
+@media (min-width: 1440px) {
+  .study-drawer {
+    width: 500px;
+  }
+
+  .brand-plaque {
+    max-width: 500px;
+  }
+}
+
+/* ==========================================================================
+   RWD 斷點 2：平板直向與中小型螢幕 (≤ 960px)
+   ========================================================================== */
+@media (max-width: 960px) {
+  .hud-topbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .brand-plaque {
+    max-width: none;
+    padding: 10px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 12px;
+  }
+
+  .brand-plaque__meta {
+    margin-top: 0;
+    font-size: 12px;
+  }
+
+  .hud-actions {
+    justify-content: flex-start;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+
+  .hud-actions::-webkit-scrollbar {
+    display: none;
+  }
+
+  .hud-btn {
+    flex: 1 1 auto;
+    min-height: 44px;
+    padding: 0 12px;
+    font-size: 12.5px;
+  }
+
+  .gesture-hint {
+    left: 12px;
+    right: 12px;
+    bottom: calc(68px + var(--safe-bottom));
+    text-align: center;
+    font-size: 11.5px;
+  }
+
+  .hint-desktop,
+  .hint-divider {
+    display: none;
+  }
+
+  .orbit-dock {
+    left: 12px;
+    right: 68px;
+    transform: none;
+    max-width: none;
+    bottom: max(10px, calc(var(--safe-bottom) + 6px));
+    padding: 5px 8px;
+  }
+
+  .tweaks-toggle {
+    right: 12px;
+    bottom: max(12px, calc(var(--safe-bottom) + 8px));
+    width: 44px;
+    min-height: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .tweaks-toggle__label {
+    display: none;
+  }
+
+  /* 底部滑出式教學抽屜（支援收合預覽高度，邊看 3D 星球邊閱讀） */
+  .study-drawer {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: min(62dvh, 540px);
+    border-radius: 20px 20px 0 0;
+    transform: translateY(105%);
+    z-index: 18;
+  }
+
+  .study-drawer.is-open {
+    transform: translateY(0);
+  }
+
+  .study-drawer.is-open.is-minimized {
+    height: 146px;
+  }
+
+  .study-drawer.is-open.is-minimized .drawer-body,
+  .study-drawer.is-open.is-minimized .drawer-footer {
+    display: none !important;
+  }
+
+  .drawer-sheet-handle {
+    display: flex;
+  }
+
+  .drawer-header {
+    padding: 6px 16px 10px;
+  }
+}
+
+/* ==========================================================================
+   RWD 斷點 3：小尺寸手機直向 (≤ 480px)
+   ========================================================================== */
+@media (max-width: 480px) {
+  .hud-topbar {
+    top: max(8px, calc(var(--safe-top) + 4px));
+    left: 10px;
+    right: 10px;
+  }
+
+  .brand-plaque {
+    padding: 8px 12px;
+  }
+
+  .brand-plaque__title {
+    font-size: 1rem;
+  }
+
+  .axis-legend {
+    gap: 7px;
+  }
+
+  .hud-btn {
+    padding: 0 10px;
+    font-size: 12px;
+    gap: 5px;
+  }
+
+  .planet-tag {
+    padding: 4px 8px;
+    font-size: 11.5px;
+  }
+
+  .study-drawer {
+    height: 66dvh;
+  }
+
+  .drawer-body {
+    padding: 14px 16px 18px;
+  }
+}
+
+/* ==========================================================================
+   RWD 斷點 4：手機橫向短螢幕模式 (Landscape Mobile, max-height: 520px)
+   自動將底部抽屜切換為右側緊湊欄，避免遮蔽整顆 3D 星球
+   ========================================================================== */
+@media (max-height: 520px) and (orientation: landscape) {
+  .hud-topbar {
+    flex-direction: row;
+    align-items: center;
+    top: max(6px, var(--safe-top));
+  }
+
+  .brand-plaque {
+    padding: 6px 12px;
+  }
+
+  .brand-plaque__meta {
+    display: none;
+  }
+
+  .gesture-hint {
+    display: none;
+  }
+
+  .study-drawer {
+    top: 56px;
+    left: auto;
+    right: max(10px, var(--safe-right));
+    bottom: 58px;
+    width: min(370px, 48vw);
+    height: auto;
+    border-radius: var(--radius-md);
+    transform: translateX(calc(100% + 24px));
+  }
+
+  .study-drawer.is-open {
+    transform: translateX(0);
+  }
+
+  .drawer-sheet-handle {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .study-drawer,
+  .planet-tag,
+  .meter-bar__fill {
+    transition: none;
+  }
+}

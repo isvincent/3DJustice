@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>正義：一場思辨之旅｜3D知識星球互動觀星儀</title>
+  <meta name="description" content="以麥可・桑德爾《正義：一場思辨之旅》10個單元為主題的 Three.js + Tone.js 3D 知識星球互動教學網站，支援 RWD 響應式操控與 PWA 離線安裝。" />
+
+  <!-- PWA & 行動裝置主畫面設定 -->
+  <meta name="theme-color" content="#080b12" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="正義3D星球" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/icons/favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/icons/apple-touch-icon.png" />
+
+  <!-- Open Graph 社群分享標籤 -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="正義：一場思辨之旅｜3D知識星球互動觀星儀" />
+  <meta property="og:description" content="透過 Three.js 3D 星體幾何雕塑與 Tone.js 天球和聲，探索桑德爾《正義》10 個單元的哲學講義、道德困境與個人正義羅盤。" />
+  <meta property="og:image" content="./assets/icons/icon-512.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/planet-ui.css" />
+
+  <!-- Three.js r160 Import Map -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <!-- 啟動載入遮罩 -->
+  <div id="loading-veil" class="loading-veil" role="status" aria-live="polite">
+    <div class="loading-ring"></div>
+    <div class="loading-veil__text">
+      正在構築《正義：一場思辨之旅》3D 知識星系…
+    </div>
+  </div>
+
+  <!-- Three.js WebGL 3D 星系舞台 -->
+  <main id="canvas-stage" aria-label="正義十單元 3D 知識星球互動場景"></main>
+
+  <!-- 3D 世界座標投影標籤層 -->
+  <div id="labels-layer"></div>
+
+  <!-- 頂部觀星儀標題與控制列 -->
+  <header class="hud-topbar">
+    <div class="brand-plaque">
+      <h1 class="brand-plaque__title">正義：一場思辨之旅・3D知識星球</h1>
+      <div class="brand-plaque__meta">
+        <span>已探索 <strong id="progress-count" class="progress-highlight">0 / 10</strong> 單元</span>
+        <span class="axis-legend" aria-label="三大哲學星軌圖例">
+          <span class="axis-dot axis-dot--welfare">福祉</span>
+          <span class="axis-dot axis-dot--freedom">自由</span>
+          <span class="axis-dot axis-dot--virtue">美德</span>
+        </span>
+      </div>
+    </div>
+
+    <div class="hud-actions">
+      <button type="button" id="btn-panorama" class="hud-btn hud-btn--primary" title="鏡頭平滑飛回全星系俯瞰視角 (Esc)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"></circle>
+          <ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(-22 12 12)"></ellipse>
+          <circle cx="12" cy="12" r="2"></circle>
+        </svg>
+        <span class="hud-btn__label">回到全景</span>
+      </button>
+
+      <button type="button" id="btn-core-compass" class="hud-btn" title="檢視全書總覽與個人正義思辨羅盤">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="12 2 15 9 22 12 15 15 12 22 9 15 2 12 9 9 12 2"></polygon>
+        </svg>
+        <span class="hud-btn__label">正義羅盤</span>
+      </button>
+
+      <button type="button" id="btn-audio" class="hud-btn" aria-pressed="false" title="切換 Tone.js 星軌天球和聲">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+        <span id="audio-label" class="hud-btn__label">開啟音效</span>
+      </button>
+
+      <button type="button" id="btn-pwa-install" class="hud-btn hud-btn--install" hidden title="將 3D 知識星球安裝至桌面或手機主畫面">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3v12"></path>
+          <polyline points="7 10 12 15 17 10"></polyline>
+          <path d="M5 21h14"></path>
+        </svg>
+        <span class="hud-btn__label">安裝 App</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 桌面與手機操控提示 -->
+  <div id="gesture-hint" class="gesture-hint">
+    <span class="hint-desktop">桌面：拖曳旋轉・滾輪縮放・點擊星球</span>
+    <span class="hint-divider">｜</span>
+    <span class="hint-mobile">行動裝置：單指旋轉・雙指縮放・輕觸星球</span>
+  </div>
+
+  <!-- 底部 10 單元星軌快速切換列 -->
+  <nav id="orbit-dock" class="orbit-dock" aria-label="十個單元快速導航"></nav>
+
+  <!-- 右側／底部 單元教學與思辨互動抽屜 -->
+  <aside id="study-drawer" class="study-drawer" aria-live="polite">
+    <!-- 行動裝置底部抽屜收合把手 -->
+    <button type="button" id="drawer-sheet-handle" class="drawer-sheet-handle" aria-label="切換教學面板展開或收合高度">
+      <span class="drawer-sheet-handle__bar"></span>
+    </button>
+
+    <div class="drawer-header">
+      <div class="drawer-header__info">
+        <div class="drawer-badge-row">
+          <span id="drawer-unit-pill" class="unit-pill">UNIT 01</span>
+          <span id="drawer-axis-pill" class="axis-pill axis-pill--welfare">福祉軸</span>
+        </div>
+        <h2 id="drawer-title" class="drawer-title">福祉、自由、美德</h2>
+        <p id="drawer-subtitle" class="drawer-subtitle">三個出發點</p>
+      </div>
+      <button type="button" id="btn-close-drawer" class="icon-close-btn" aria-label="關閉單元面板">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div id="drawer-tabs" class="drawer-tabs" role="tablist">
+      <button type="button" class="drawer-tab is-active" data-tab="lecture" role="tab">核心講堂</button>
+      <button type="button" class="drawer-tab" data-tab="dilemma" role="tab">思辨困境</button>
+      <button type="button" class="drawer-tab" data-tab="quiz" role="tab">概念檢核</button>
+    </div>
+
+    <div id="drawer-body" class="drawer-body"></div>
+
+    <div id="drawer-footer" class="drawer-footer">
+      <button type="button" id="btn-prev-unit" class="nav-step-btn">上一單元</button>
+      <button type="button" id="btn-next-unit" class="nav-step-btn">下一單元</button>
+    </div>
+  </aside>
+
+  <!-- 右下角 Tweaks 觀星參數調整按鈕與面板 -->
+  <button type="button" id="btn-tweaks-toggle" class="tweaks-toggle" title="調整星軌速度與視覺效果">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+      <line x1="4" y1="21" x2="4" y2="14"></line>
+      <line x1="4" y1="10" x2="4" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="12"></line>
+      <line x1="12" y1="8" x2="12" y2="3"></line>
+      <line x1="20" y1="21" x2="20" y2="16"></line>
+      <line x1="20" y1="12" x2="20" y2="3"></line>
+      <circle cx="4" cy="12" r="2"></circle>
+      <circle cx="12" cy="10" r="2"></circle>
+      <circle cx="20" cy="14" r="2"></circle>
+    </svg>
+    <span class="tweaks-toggle__label">Tweaks</span>
+  </button>
+
+  <section id="tweaks-panel" class="tweaks-panel" hidden aria-label="Tweaks 參數面板">
+    <div class="tweaks-panel__header">
+      <span>Tweaks</span>
+      <button type="button" id="btn-tweaks-close" class="tweaks-close-btn" aria-label="關閉 Tweaks 面板">✕</button>
+    </div>
+    <label class="tweak-field">
+      <span>公轉速率</span>
+      <input type="range" id="tweak-orbit-speed" min="0" max="2.5" step="0.1" value="1" />
+    </label>
+    <label class="tweak-field">
+      <span>聚焦時暫停公轉</span>
+      <input type="checkbox" id="tweak-pause-focus" checked />
+    </label>
+    <label class="tweak-field">
+      <span>天球星芒光暈</span>
+      <input type="checkbox" id="tweak-bloom" checked />
+    </label>
+    <label class="tweak-field">
+      <span>顯示 3D 星球標籤</span>
+      <input type="checkbox" id="tweak-labels" checked />
+    </label>
+    <label class="tweak-field">
+      <span>宇宙背景長音</span>
+      <input type="checkbox" id="tweak-ambient" checked />
+    </label>
+  </section>
+
+  <!-- PWA 離線與更新通知列 -->
+  <div id="pwa-toast" class="pwa-toast" role="status" aria-live="polite" hidden>
+    <span id="pwa-toast-text" class="pwa-toast__text"></span>
+    <div class="pwa-toast__actions">
+      <button type="button" id="pwa-toast-action" class="pwa-toast__btn" hidden>更新</button>
+      <button type="button" id="pwa-toast-close" class="pwa-toast__close" aria-label="關閉通知">✕</button>
+    </div>
+  </div>
+
+  <!-- Tone.js 音訊合成函式庫 -->
+  <script src="https://cdn.jsdelivr.net/npm/tone@14.7.77/build/Tone.js"></script>
+
+  <!-- Three.js ES Module 載入橋接 -->
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+
+    window.THREE_BUNDLE = {
+      THREE,
+      OrbitControls,
+      EffectComposer,
+      RenderPass,
+      UnrealBloomPass
+    };
+    window.dispatchEvent(new CustomEvent('three-ready'));
+  </script>
+
+  <!-- 模組化資料、音訊、3D 場景、互動邏輯與 PWA 模組 -->
+  <script src="./js/chapters-data.js"></script>
+  <script src="./js/sound-engine.js"></script>
+  <script src="./js/scene-3d.js"></script>
+  <script src="./js/app.js"></script>
+  <script src="./js/pwa.js"></script>
+</body>
+</html>

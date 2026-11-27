@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="bgGlow" cx="50%" cy="48%" r="56%">
+      <stop offset="0%" stop-color="#1c2438" />
+      <stop offset="62%" stop-color="#0b101b" />
+      <stop offset="100%" stop-color="#080b12" />
+    </radialGradient>
+    <radialGradient id="coreGold" cx="40%" cy="35%" r="60%">
+      <stop offset="0%" stop-color="#fff3d1" />
+      <stop offset="45%" stop-color="#e6c27a" />
+      <stop offset="100%" stop-color="#9b6b24" />
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="108" fill="url(#bgGlow)" />
+  <circle cx="256" cy="256" r="206" fill="none" stroke="#e6c27a" stroke-opacity="0.22" stroke-width="2.5" />
+
+  <!-- 三大哲學星軌：福祉(琥珀)、自由(青藍)、美德(赤陶) -->
+  <g transform="translate(256 262)">
+    <ellipse rx="186" ry="68" transform="rotate(-24)" fill="none" stroke="#e09f3e" stroke-width="7" stroke-opacity="0.88" />
+    <ellipse rx="186" ry="68" transform="rotate(26)" fill="none" stroke="#4ea8b8" stroke-width="7" stroke-opacity="0.88" />
+    <ellipse rx="164" ry="118" transform="rotate(82)" fill="none" stroke="#d46a5a" stroke-width="6" stroke-opacity="0.82" />
+
+    <!-- 軌道衛星節點 -->
+    <circle cx="-154" cy="68" r="13" fill="#e09f3e" />
+    <circle cx="152" cy="72" r="13" fill="#4ea8b8" />
+    <circle cx="18" cy="-162" r="13" fill="#d46a5a" />
+
+    <!-- 中心正義母星 -->
+    <circle cx="0" cy="0" r="54" fill="url(#coreGold)" />
+  </g>
+
+  <!-- 北極正義天秤紋章 -->
+  <g stroke="#fff6e3" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <line x1="256" y1="152" x2="256" y2="212" />
+    <line x1="202" y1="168" x2="310" y2="168" />
+    <path d="M202 168 L188 198 Q202 210 216 198 Z" fill="#e6c27a" fill-opacity="0.45" />
+    <path d="M310 168 L296 198 Q310 210 324 198 Z" fill="#e6c27a" fill-opacity="0.45" />
+  </g>
+</svg>
